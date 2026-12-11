@@ -26,7 +26,8 @@ pipeline {
                 // GitHub Packages(erp-common) 의존성 다운로드용 자격증명
                 // erp-common을 아직 쓰지 않는 레포에서도 미리 주입해 두어,
                 // 의존성을 추가할 때 Jenkinsfile을 수정하지 않아도 되게 함
-                withCredentials([usernamePassword(credentialsId: 'github-packages',
+                withCredentials([usernamePassword(credentialsId: 'github-packages-read',
+                                                    // 읽기 전용 토큰
                                                   usernameVariable: 'GPR_USER',
                                                   passwordVariable: 'GPR_TOKEN')]) {
                     // build = 컴파일 + 테스트 + bootJar
