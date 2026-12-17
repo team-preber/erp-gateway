@@ -1,6 +1,78 @@
+server:
+  port: 8080
+
+erp:
+  security:
+    # User/Auth 서명 키와 짝인 공개키 저장소에 두지 않고 환경 변수로 받음
+    public-key-location: ${JWT_PUBLIC_KEY_LOCATION}
+    issuer: erp-auth
+    audience: erp-api
+    role-claim: role
+    # 토큰 없이 통과시키는 경로 이 경로에서는 Authorization 헤더도 검사하지 않음
+    permit-paths:
+      - /api/v1/auth/login
+      - /api/v1/auth/refresh
+      - /api/v1/auth/logout
+      - /actuator/health/**
+
 spring:
   application:
     name: erp-gateway
 
-server:
-  port: 8080
+  cloud:
+    gateway:
+      server:
+        webflux:
+          # 서비스로 넘기는 요청의 연결 제한과 응답 제한 시간
+          httpclient:
+            connect-timeout: 2000
+            response-timeout: 10s
+          routes:
+            - id: erp-user
+              uri: lb://erp-user
+              predicates:
+                - Path=/api/v1/auth/**,/api/v1/users/**,/api/v1/admin/users/**
+
+            - id: erp-item
+              uri: lb://erp-item
+              predicates:
+                - Path=/api/v1/items/**,/api/v1/categories/**
+
+            - id: erp-inventory
+              uri: lb://erp-inventory
+              predicates:
+                - Path=/api/v1/warehouses/**,/api/v1/stocks/**,/api/v1/stock-movements/**
+
+            - id: erp-procurement
+              uri: lb://erp-procurement
+              predicates:
+                - Path=/api/v1/vendors/**,/api/v1/purchase-orders/**
+
+            - id: erp-sales
+              uri: lb://erp-sales
+              predicates:
+                - Path=/api/v1/sales-orders/**
+
+    loadbalancer:
+      # Eureka에서 받은 인스턴스 목록을 들고 있는 시간
+      # 재배포 후 새 주소를 빨리 반영
+      cache:
+        ttl: 5s
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka/}
+    # Eureka 서버에서 등록 목록을 다시 받아오는 주기
+    registry-fetch-interval-seconds: 5
+  instance:
+    prefer-ip-address: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,gateway
+  endpoint:
+    gateway:
+      access: read_only
