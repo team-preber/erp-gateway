@@ -20,11 +20,16 @@ repositories {
 
 extra["springCloudVersion"] = "2026.0.0"
 
+// springdoc은 boot BOM에서 관리되지 않으므로 버전을 명시 (erp-common과 같은 버전)
+val springdocVersion = "3.2.1"
+
 dependencies {
     implementation("org.springframework.boot:spring-boot-starter-actuator")
     implementation("org.springframework.boot:spring-boot-starter-security-oauth2-resource-server")
     implementation("org.springframework.cloud:spring-cloud-starter-gateway-server-webflux")
     implementation("org.springframework.cloud:spring-cloud-starter-netflix-eureka-client")
+    // 서비스별 API 문서를 모아 보는 Swagger UI
+    implementation("org.springdoc:springdoc-openapi-starter-webflux-ui:${springdocVersion}")
     testImplementation("org.springframework.boot:spring-boot-starter-actuator-test")
     testImplementation("org.springframework.boot:spring-boot-starter-security-oauth2-resource-server-test")
     testImplementation("io.projectreactor:reactor-test")
