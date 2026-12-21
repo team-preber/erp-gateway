@@ -54,6 +54,7 @@ class K8sProfileRouteTest {
             "/api/v1/admin/users/1, erp-user",
             "/api/v1/items/1, erp-item",
             "/api/v1/categories, erp-item",
+            "/api/v1/admin/item-snapshots/sync, erp-item",
             "/api/v1/stocks, erp-inventory",
             "/api/v1/stock-movements, erp-inventory",
             "/api/v1/dashboard/overview, erp-inventory",
