@@ -1,0 +1,55 @@
+# EKS(k8s) 배포용 프로필: SPRING_PROFILES_ACTIVE=k8s 일 때 application.yml 위에 덮어씀
+# EKS에서는 Eureka 없이 쿠버네티스 Service 이름으로 각 서비스를 찾음
+# Service 하나 뒤에 파드가 여러 개 있어도 kube-proxy가 요청을 파드들에 나눠 보냄
+# dev EC2(compose)는 이 프로필을 쓰지 않아 기존 Eureka 구성 그대로 유지
+
+spring:
+  cloud:
+    gateway:
+      server:
+        webflux:
+          httpclient:
+            # 연결을 오래 재사용하면 파드가 늘어나도 기존 파드로만 요청이 몰림
+            # 연결 수명을 짧게 두어 새로 뜬 파드에도 요청이 퍼지게 함
+            pool:
+              max-life-time: 30s
+              max-idle-time: 15s
+          # 프로필의 routes 목록은 기본 설정을 통째로 대체하므로 모든 라우트를 다시 적음
+          # uri만 lb:// 대신 쿠버네티스 Service 주소로 바꿈
+          routes:
+            - id: erp-user
+              uri: http://erp-user:8081
+              predicates:
+                - Path=/api/v1/auth/**,/api/v1/users/**,/api/v1/admin/users/**
+
+            - id: erp-item
+              uri: http://erp-item:8082
+              predicates:
+                - Path=/api/v1/items/**,/api/v1/categories/**
+
+            # 본사 대시보드(/api/v1/dashboard/**)는 Inventory가 모은다. 처리 대기 발주는 Sales의 /api/v1/sales-orders/pending이다.
+            - id: erp-inventory
+              uri: http://erp-inventory:8083
+              predicates:
+                - Path=/api/v1/warehouses/**,/api/v1/stocks/**,/api/v1/stock-movements/**,/api/v1/dashboard/**
+
+            - id: erp-procurement
+              uri: http://erp-procurement:8084
+              predicates:
+                - Path=/api/v1/vendors/**,/api/v1/purchase-orders/**
+
+            - id: erp-sales
+              uri: http://erp-sales:8085
+              predicates:
+                - Path=/api/v1/sales-orders/**
+
+eureka:
+  client:
+    enabled: false
+
+management:
+  endpoint:
+    health:
+      # 쿠버네티스 readiness, liveness 프로브 경로(/actuator/health/readiness, /liveness) 사용
+      probes:
+        enabled: true
