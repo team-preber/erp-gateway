@@ -14,6 +14,8 @@ erp:
       - /api/v1/auth/refresh
       - /api/v1/auth/logout
       - /actuator/health/**
+      # Prometheus가 내부망에서 토큰 없이 지표를 수집하는 경로 (ALB와 nginx는 이 경로를 Gateway로 보내지 않음)
+      - /actuator/prometheus
       # Swagger UI와 서비스별 API 문서 (개발 서버 용도라 공개)
       - /swagger-ui.html
       - /swagger-ui/**
@@ -132,7 +134,11 @@ management:
   endpoints:
     web:
       exposure:
-        include: health,gateway
+        include: health,gateway,prometheus
   endpoint:
     gateway:
       access: read_only
+  metrics:
+    tags:
+      # 다른 서비스(erp-common-web 기본값)와 같은 태그로 서비스를 구분
+      application: ${spring.application.name}

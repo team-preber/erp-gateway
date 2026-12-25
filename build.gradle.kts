@@ -30,6 +30,9 @@ dependencies {
     implementation("org.springframework.cloud:spring-cloud-starter-netflix-eureka-client")
     // 서비스별 API 문서를 모아 보는 Swagger UI
     implementation("org.springdoc:springdoc-openapi-starter-webflux-ui:${springdocVersion}")
+    // 지표를 Prometheus 형식으로 변환해 /actuator/prometheus로 내보냄
+    // erp-common-web은 Spring MVC 기반이라 Gateway(WebFlux)에서 쓸 수 없어 직접 추가
+    runtimeOnly("io.micrometer:micrometer-registry-prometheus")
     testImplementation("org.springframework.boot:spring-boot-starter-actuator-test")
     testImplementation("org.springframework.boot:spring-boot-starter-security-oauth2-resource-server-test")
     testImplementation("io.projectreactor:reactor-test")
